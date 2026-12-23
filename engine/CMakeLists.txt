@@ -255,20 +255,6 @@ else()
 endif()
 
 
-if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-	set_source_files_properties(
-		${CMAKE_SOURCE_DIR}/engine/src/gltf/tinygltf_impl.cpp
-		PROPERTIES
-			COMPILE_OPTIONS "-Wno-stringop-overflow"
-	)
-endif()
-
-
-target_compile_definitions(${EXE_NAME} PRIVATE
-    TINYGLTF_NO_STB_IMAGE_WRITE
-)
-
-
 target_include_directories(${EXE_NAME} SYSTEM PRIVATE
 	${CMAKE_SOURCE_DIR}/external
 	${CMAKE_SOURCE_DIR}/external/asio/include

@@ -20,7 +20,7 @@ Dear-ImGui,MIT,https://github.com/ocornut/imgui/tree/b335bf4328054498219afb4188e
 nlohmann-json,MIT,https://github.com/nlohmann/json/tree/bdbafc52c0ec52431e4e4aa9992775a734612d4b,"external/nlohmann/LICENSE.MIT"
 OpenCV,Apache-2.0,https://github.com/opencv/opencv/tree/40738fb16ceddb5fb3fea747585f7ce6abb0605b,"external/opencv/LICENSE"
 OpenCV,Apache-2.0,https://github.com/opencv/opencv/tree/40738fb16ceddb5fb3fea747585f7ce6abb0605b,"external/opencv/COPYRIGHT"
-tinygltf,MIT,https://github.com/yy981-jp/tinygltf/tree/c6222f8d7dead3dcea89384fcb4969e602635519,"external/tinygltf/LICENSE"
+fastgltf,MIT,https://github.com/spnda/fastgltf/tree/9a4233aec7d4f275fe7d56c5ed91c57ff605a007,"external/fastgltf/LICENSE.md"
 yaml-cpp,MIT,https://github.com/jbeder/yaml-cpp/tree/4861d049534ed6f2c51c45b01d7c2926022e5f3f,"external/yaml-cpp/LICENSE"
 y9inc,MIT,https://github.com/yy981-jp/tools/tree/e2ee980f2ec541b5eb37e57451c12cb4b9416170,"external/y9inc/LICENSE"
 MediaPipe,Apache-2.0,https://github.com/yy981-jp/mediapipe/tree/297594fd6610cf79c24786dc8d3a10ea09b6066e,"sxmp/external/mediapipe/LICENSE"

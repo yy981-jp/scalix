@@ -64,7 +64,7 @@ client間はバランスを考える必要がある
 // ===== OSS =====
 データ入出力には極力標準的な規格を使い、import&exportは外部OSSに任せる
 これによってscalix内部の最適化に注力できる
-tinygltf(glTF)やOpenXR(VR)など
+fastgltf(glTF)やOpenXR(VR)など
 
 // ===== 外部データ =====
 標準的な規格を窓口に、既存のデータを最大限活用する
