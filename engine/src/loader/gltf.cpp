@@ -1,6 +1,6 @@
 #include <loader/gltf.h>
 
-#include <tinygltf/tiny_gltf.h>
+// #include <tinygltf/tiny_gltf.h>
 #include <bx/math.h>
 
 #include <stdexcept>

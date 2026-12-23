@@ -1,4 +1,4 @@
-#include <tinygltf/tiny_gltf.h>
-#include <def/json.h>
+// #include <tinygltf/tiny_gltf.h>
+// #include <def/json.h>
 
-nlohmann::json convertToJson(const tinygltf::Value& value);
+// nlohmann::json convertToJson(const tinygltf::Value& value);

@@ -45,6 +45,7 @@ list(PREPEND CMAKE_PREFIX_PATH
 
 add_subdirectory(external/nlohmann)
 add_subdirectory(external/VRM10)
+add_subdirectory(external/fastgltf)
 
 add_subdirectory(ui)
 add_subdirectory(engine)

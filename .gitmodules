@@ -54,3 +54,6 @@
 [submodule "external/VRM10"]
 	path = external/VRM10
 	url = https://github.com/yy981-jp/VRM10.h.git
+[submodule "external/fastgltf"]
+	path = external/fastgltf
+	url = https://github.com/spnda/fastgltf.git

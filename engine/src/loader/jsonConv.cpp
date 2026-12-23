@@ -1,3 +1,4 @@
+/*
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -50,3 +51,4 @@ nlohmann::json convertToJson(const tinygltf::Value& value) {
 		throw std::runtime_error("Unsupported tinygltf::Value type");
 	}
 }
+*/

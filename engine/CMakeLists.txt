@@ -293,6 +293,7 @@ target_link_libraries(${EXE_NAME} PRIVATE
 	SDL3_image::SDL3_image
 	nlohmann_json::nlohmann_json
 	VRM10::VRM10
+	fastgltf
 	${OpenCV_LIBS}
 
 	protobuf::libprotobuf

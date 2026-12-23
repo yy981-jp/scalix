@@ -2,7 +2,8 @@
 #include <utility>
 #include <sstream>
 
-#include <tinygltf/tiny_gltf.h>
+// #include <tinygltf/tiny_gltf.h>
+#include <fastgltf/core.hpp>
 
 #include <gfx/mesh.h>
 #include <gfx/texture.h>
