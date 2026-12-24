@@ -60,6 +60,10 @@ public:
 		return model.extensionsUsed;
 	}
 
+	const std::vector<fastgltf::Animation> getAnimations() const {
+		return model.animations;
+	}
+
 	json getExtension(const std::string& name) const {
 		const auto extensions = gltfJson.find("extensions");
 		if (extensions == gltfJson.end() || !extensions->is_object())
