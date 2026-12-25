@@ -1,6 +1,7 @@
 #pragma once
-#include <loader/data.h>
-#include <loader/gltf.h>
+#include <loader/def.h>
+#include <core/nodeRegistry.h>
+#include <model/model.h>
 
 
 enum class AnimPath : std::uint8_t {
@@ -55,58 +56,13 @@ struct AnimSampler {
 struct AnimData {
 	std::vector<AnimDataCh> anims;
 	std::vector<AnimSampler> samplers;
+	StrHs name;
 };
 
+using Anim = std::vector<AnimData>;
 
-void loadAnim(const Model& model, const std::vector<fastgltf::Animation>& anims) {
-	std::vector<AnimData> scalix_anims;
-	scalix_anims.reserve(anims.size());
-
-	for (auto& anim: anims) {
-		AnimData ad;
-		
-		// ===== sampler =====
-		ad.samplers.reserve(anim.samplers.size());
-		AnimSampler asml;
-		for (auto& orig: anim.samplers) {
-			asml.inputAccessor = orig.inputAccessor;
-			asml.outputAccessor = orig.outputAccessor;
-
-			#define X(t) case fastgltf::AnimationInterpolation::t: \
-				asml.interpolation = AnimInterp::t; break;
-			switch (orig.interpolation) {
-				X(Linear)
-				X(Step)
-				X(CubicSpline)
-			}
-			#undef X
-
-			ad.samplers.push_back(asml);
-		}
-		
-		
-		// ===== animation =====
-		ad.anims.reserve(anim.channels.size());
-		AnimDataCh adc;
-		for (auto& ch: anim.channels) {
-
-			if (!ch.nodeIndex) continue;
-			adc.node = model.nodeHandles[ch.nodeIndex.value()];
-
-			#define X(t) case fastgltf::AnimationPath::t: \
-				adc.path = AnimPath::t; break;
-			switch (ch.path) {
-				X(Translation)
-				X(Rotation)
-				X(Scale)
-				X(Weights)
-			}
-			#undef X
-			adc.samplerIdx = ch.samplerIndex;
-
-			ad.anims.push_back(adc);
-		}
-
-		scalix_anims.push_back(ad);
-	}
+namespace fastgltf {
+	class Animation;
 }
+
+Anim loadAnim(const Model& model, const std::vector<fastgltf::Animation>& anims);

@@ -1,41 +1,46 @@
 #include <anim/animSystem.h>
-
 #include <core/avatar.h>
+#include <loader/data.h>
 
-#include <iostream>
 
-
-void AnimSystem::init(const std::string& path, const Avatar& avatar) {
-	anims = loadAnim(path, avatar);
+void AnimSystem::add(AnimData anim, UUID id) {
+	anims[id] = anim;
 }
 
-void AnimSystem::run(StrHs animName) {
-	const AnimRtFmt& anim = anims[animName];
+void AnimSystem::addSys(AnimData anim, UUID id, SystemAnimaiton sysId) {
+	systemAnimation[(size_t)sysId] = id;
+	add(anim,id);
+}
+
+void AnimSystem::start(UUID id, bool loop) {
+	AnimData& anim = anims[id];
 
 	PlayingAnim plAnim;
-	plAnim.anim = animName;
-	plAnim.crtKeyIdxs.resize(anim.fmt.tracks.size());
+	plAnim.loop = loop;
 
-	playing.push_back(std::move(plAnim));
+	playing[id] = plAnim;
 }
 
-void AnimSystem::stop(StrHs animName) {
+void AnimSystem::stop(UUID id) {
+/*
 	std::erase_if(playing, [&](const PlayingAnim& a) {
 		return a.anim == animName;
 	});
+*/
 }
 
-void AnimSystem::tick(Avatar& avatar, float dt) {
+void AnimSystem::tick(float dt) {
+/*
 	blendBuffer.clear();
 	blendBufferSR.clear();
 
 	blend(dt);
 	apply(avatar);
+*/
 }
 
-
-void AnimSystem::apply(Avatar& avatar) {
 /*
+void AnimSystem::apply(Avatar& avatar) {
 	size_t blendIdx = 0;
 
 	for (size_t playIdx = 0; playIdx < playing.size();) {
@@ -89,7 +94,6 @@ void AnimSystem::apply(Avatar& avatar) {
 			playIdx++;
 		}
 	}
-*/
 }
 
 
@@ -158,3 +162,4 @@ void AnimSystem::blend(float dt) {
 		}
 	}
 }
+*/

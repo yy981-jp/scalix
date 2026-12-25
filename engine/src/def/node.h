@@ -20,7 +20,7 @@ class NodeHandle {
 
 public:
 	NodeHandle() { *this = invalid(); };
-	NodeHandle(const NodeId& id, const NodeGen& gen): id(id), gen(gen) {}
+	NodeHandle(const NodeEntryId& id, const NodeGen& gen): id(id), gen(gen) {}
 
 	auto operator<=>(const NodeHandle&) const = default;
 	static constexpr NodeHandle invalid() { return {UINT32_MAX,UINT16_MAX}; }

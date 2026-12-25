@@ -122,7 +122,7 @@ Engine::Engine(EngineMode emode): emode(emode) {
 	rml.init(width, height);
 	rml.loadDocument("ui/sample.rml");
 
-	cfg.init((syspath.userdata/"config"/"user.json").string(), (syspath.resource/"config"/"def.json").string());
+	cfg.init((syspath.userdata/"config"/"config.json").string(), (syspath.resource/"config"/"def.json").string());
 	gameInit();
 
 	gctx.poseSolver = poseSolver;

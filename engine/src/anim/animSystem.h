@@ -1,38 +1,36 @@
 #pragma once
 
-#include <anim/loader.h>
 #include <def/pose.h>
+#include <anim/animRegistry.h>
 
 #include <unordered_map>
 
 
-struct Avatar;
-using Value = std::variant<float, vec3f, Quat, bool>;
+// using Value = std::variant<float, vec3f, Quat, bool>;
 
 
-struct PlayingAnim {
-	StrHs anim;
+enum class SystemAnimaiton {
+	walk,
+	jump,
 
-	float time = 0.0f;
-	std::vector<int> crtKeyIdxs;
-
-	bool loop = false;
+	Count
 };
 
+
+// 各アバターが持つ
 class AnimSystem {
-	std::unordered_map<StrHs, AnimRtFmt> anims;
-	std::vector<PlayingAnim> playing;
+	std::unordered_map<AnimId,AnimData> anims;
+	std::unordered_map<AnimId,PlayingAnim> playing;
+	std::array<AnimId,(size_t)SystemAnimaiton::Count> systemAnimation;
 
-	std::vector<Value> blendBuffer;
-	std::vector<bool> blendBufferSR;
-	void blend(float dt);
-	void apply(Avatar& avatar);
-	
 public:
-	void init(const std::string& path, const Avatar& avatar);
+	// 通常のアニメーションを登録する
+	void add(AnimData anim, AnimId id);
+	// システムが使うアニメーションを登録する
+	void addSys(AnimData anim, AnimId id, SystemAnimaiton sysId);
 
-	void run(StrHs animName);
-	void stop(StrHs animName);
+	void start(AnimId id, bool loop = false);
+	void stop(AnimId id);
 
-	void tick(Avatar& avatar, float dt);
+	void tick(float dt);
 };
