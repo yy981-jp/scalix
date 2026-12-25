@@ -112,3 +112,6 @@ public:
 	// Anim& get(AnimHandle h);
 	// AnimId getId(AnimHandle h);
 };
+
+
+extern AnimRegistry animReg;

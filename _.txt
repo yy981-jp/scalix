@@ -144,6 +144,12 @@ boneMtx（= palette）
 
 
 
+AnimRegistry:	再生中のアニメーションの登録を一元管理
+AnimSystem:		アニメーションの実体を持ち、実際にアニメーションをアバターに適用する
+				再生の状態の管理はAnimRegistryと連携する
+
+
+
 
 
 
@@ -174,6 +180,7 @@ model Asset, instance の静的分離方式の構想もあるが、今のとこ�
 (Animationに関してはTRSを使うべきかもしれない)
 
 %%%%%%%%%% TODO %%%%%%%%%%
+現在読めているanimationはgltf標準のものだけなので、vrmaの拡張まで読まないといけない
 
 logを出力する仕組みが必要だ
 

@@ -3,6 +3,12 @@
 #include <loader/data.h>
 
 
+AnimSystem::~AnimSystem() {
+	for (auto& [id, hdl]: playing) {
+		animReg.destroy(hdl);
+	}
+}
+
 void AnimSystem::add(AnimData anim, AnimId id) {
 	anims[id] = anim;
 }
@@ -12,154 +18,26 @@ void AnimSystem::addSys(AnimData anim, AnimId id, SystemAnimaiton sysId) {
 	add(anim,id);
 }
 
-void AnimSystem::start(AnimId id, bool loop) {
+AnimHandle AnimSystem::start(AnimId id, bool loop) {
 	AnimData& anim = anims[id];
 
 	PlayingAnim plAnim;
 	plAnim.loop = loop;
 
-	playing[id] = plAnim;
+	AnimHandle ahdl = animReg.create(plAnim);
+
+	playing[id] = ahdl;
+
+	return ahdl;
 }
 
-void AnimSystem::stop(AnimId id) {
-/*
-	std::erase_if(playing, [&](const PlayingAnim& a) {
-		return a.anim == animName;
-	});
-*/
+void AnimSystem::stop(AnimHandle ahdl) {
+	if (!animReg.isAlive(ahdl)) return;
+	AnimId id = animReg.getEntry(ahdl).anim.id;
+	animReg.destroy(ahdl);
+
+	playing.erase(id);
 }
 
 void AnimSystem::tick(float dt) {
-/*
-	blendBuffer.clear();
-	blendBufferSR.clear();
-
-	blend(dt);
-	apply(avatar);
-*/
 }
-
-/*
-void AnimSystem::apply(Avatar& avatar) {
-	size_t blendIdx = 0;
-
-	for (size_t playIdx = 0; playIdx < playing.size();) {
-		const PlayingAnim& anim_p = playing[playIdx];
-		AnimRtFmt& anim = anims[anim_p.anim];
-
-		bool shouldRemove = false;
-
-		for (const auto& track : anim.fmt.tracks) {
-			// track単位
-			if (!track.target.isValid()) continue; // TODO: これどうすんねん 全体動かすとか...
-
-			Node& target = avatar.model.nodes[track.target];
-
-			switch (track.proc) {
-				using enum FormatDef::Proc;
-
-				case active: {
-					target.visible = std::get<float>(blendBuffer[blendIdx]);
-				} break;
-
-				case position: {
-					target.trs.pos = std::get<vec3f>(blendBuffer[blendIdx]);
-				} break;
-
-				case rotation: {
-					target.trs.rot = std::get<Quat>(blendBuffer[blendIdx]);
-				} break;
-
-				case scale: {
-					target.trs.scale = std::get<vec3f>(blendBuffer[blendIdx]);
-				} break;
-
-				case morph: {
-					// TODO: morphについてより具体的に調べて実装する必要がありそう
-				} break;
-
-				case float_: {
-					// TODO: 具体的に何をするのか
-				} break;
-			}
-
-			shouldRemove = blendBufferSR[blendIdx];
-			blendIdx++;
-		}
-
-		if (shouldRemove) {
-			playing[playIdx] = std::move(playing.back());
-			playing.pop_back();
-		} else {
-			playIdx++;
-		}
-	}
-}
-
-
-void AnimSystem::blend(float dt) {
-	for (size_t playIdx = 0; playIdx < playing.size(); playIdx++) {
-		PlayingAnim& anim_p = playing[playIdx];
-		AnimRtFmt& anim = anims[anim_p.anim];
-
-		anim_p.time += dt;
-
-		bool shouldRemove = true;
-		int trackNumber = 0;
-
-		for (const auto& track : anim.fmt.tracks) {
-			if (!track.target.isValid()) continue; // TODO: これどうすんねん 全体動かすとか...
-
-			auto& crtKeyIdx = anim_p.crtKeyIdxs[trackNumber];
-
-			while (
-				crtKeyIdx + 1 < track.keys.size() &&
-				anim_p.time >= track.keys[crtKeyIdx + 1].time
-			) {
-				crtKeyIdx++;
-			}
-
-			Value value;
-
-			if (crtKeyIdx + 1 < track.keys.size()) {
-				shouldRemove = false;
-
-				const auto& f = track.keys[crtKeyIdx];
-				const auto& n = track.keys[crtKeyIdx + 1];
-
-				float t = (anim_p.time - f.time) / (n.time - f.time);
-
-				value = std::visit(
-					[&](const auto& f, const auto& n) -> Value {
-						using T1 = std::decay_t<decltype(f)>;
-						using T2 = std::decay_t<decltype(n)>;
-
-						if constexpr (std::is_same_v<T1, T2>) {
-							if constexpr (std::is_same_v<T1, float>) {
-								return std::lerp(f, n, t);
-							} else if constexpr (std::is_same_v<T1, vec3f>) {
-								return lerp(f, n, t);
-							} else if constexpr (std::is_same_v<T1, Quat>) {
-								return lerp(f, n, t);
-							} else if constexpr (std::is_same_v<T1, bool>) {
-								return t < 0.5f ? f : n;
-							}
-						}
-
-						return f;
-					},
-					f.value,
-					n.value
-				);
-
-			} else {
-				// TODO: valueに無効値を代入すべきか?
-			}
-
-			blendBuffer.push_back(std::move(value));
-			blendBufferSR.push_back(shouldRemove);
-			trackNumber++;
-		}
-	}
-}
-*/

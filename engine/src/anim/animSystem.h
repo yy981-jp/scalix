@@ -25,17 +25,23 @@ inline fs::path calcAnimPath(AnimId id) {
 // 各アバターが持つ
 class AnimSystem {
 	std::unordered_map<AnimId,AnimData> anims;
-	std::unordered_map<AnimId,PlayingAnim> playing;
+	std::unordered_map<AnimId,AnimHandle> playing;
 	std::array<AnimId,(size_t)SystemAnimaiton::Count> systemAnimation;
 
 public:
+	~AnimSystem();
+
 	// 通常のアニメーションを登録する
 	void add(AnimData anim, AnimId id);
 	// システムが使うアニメーションを登録する
 	void addSys(AnimData anim, AnimId id, SystemAnimaiton sysId);
 
-	void start(AnimId id, bool loop = false);
-	void stop(AnimId id);
+	AnimId getSysAnim(SystemAnimaiton animType) {
+		return systemAnimation[(size_t)animType];
+	}
+
+	AnimHandle start(AnimId id, bool loop = false);
+	void stop(AnimHandle ahdl);
 
 	void tick(float dt);
 };
