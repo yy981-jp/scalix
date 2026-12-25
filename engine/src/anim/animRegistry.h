@@ -3,7 +3,7 @@
 #include <vector>
 #include <span>
 
-#include <core/UUID.h>
+#include <def/uuid.h>
 #include <loader/anim.h>
 
 
@@ -19,10 +19,13 @@ struct PlayingAnim {
 
 using AnimGen = uint16_t;
 using AnimEntryId = uint32_t;
+struct AnimRegistry;
 // 再生中のアニメーションインスタンスを識別する
 class AnimHandle {
 	AnimEntryId id;
 	AnimGen gen;
+
+	friend AnimRegistry;
 
 public:
 	AnimHandle() { *this = invalid(); };
@@ -41,7 +44,6 @@ class AnimRegistry {
 	struct Entry {
 		uint32_t nextFree; // 次の空きID（linked list）
 		AnimGen gen = 0; // 世代
-		AnimId id;
 
 		PlayingAnim anim;
 	};
@@ -64,14 +66,49 @@ class AnimRegistry {
 	friend AnimSystem;
 
 public:
-	AnimHandle create(AnimId id);
-	void destroy(AnimHandle h);
+	AnimHandle create(const PlayingAnim& plAnim) {
+		++aliveCount;
+		AnimEntryId id;
+		
+		if (freeHead != INVALID) {
+			// フリースロットを再利用
+			id = freeHead;
+			freeHead = records[id].nextFree;
+			records[id].anim = plAnim;
+		} else {
+			// 新規スロット追加
+			id = (AnimEntryId)records.size();
+			records.push_back({
+				.nextFree = INVALID,
+				.gen = 0,
+				.anim = plAnim
+			});
+		}
 
-	uint32_t size() const;
+		return {id,records[id].gen};
+	}
 
-	bool isAlive(AnimHandle h) const;
-	Entry& getEntry(AnimHandle h);
+	void destroy(AnimHandle h) {
+		--aliveCount;
 
-	Anim& get(AnimHandle h);
-	AnimId getId(AnimHandle h);
+		++records[h.id].gen;
+
+		// フリースロット linked list に追加
+		records[h.id].nextFree = freeHead;
+		freeHead = h.id;
+	}
+
+	uint32_t size() const { return aliveCount; };
+
+	bool isAlive(AnimHandle h) const {
+		return h.isValid() && h.id < records.size() && records[h.id].gen == h.gen;
+	}
+
+	Entry& getEntry(AnimHandle h) {
+		if (!isAlive(h)) throw std::runtime_error("AnimRegistry: Handle is invalid");
+		return records[h.id];
+	}
+
+	// Anim& get(AnimHandle h);
+	// AnimId getId(AnimHandle h);
 };

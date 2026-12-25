@@ -1,6 +1,7 @@
 #pragma once
 
 #include <def/pose.h>
+#include <util/path.h>
 #include <anim/animRegistry.h>
 
 #include <unordered_map>
@@ -16,6 +17,10 @@ enum class SystemAnimaiton {
 	Count
 };
 
+
+inline fs::path calcAnimPath(AnimId id) {
+	return syspath.userdata / "animations" / id.hex() / "anim.vrma";
+}
 
 // 各アバターが持つ
 class AnimSystem {

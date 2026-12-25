@@ -1,5 +1,6 @@
 #pragma once
 
+#include <core/gctx.h>
 #include <model/model.h>
 #include <model/humanoid.h>
 #include <model/avatarDef.h>
@@ -8,7 +9,6 @@
 #include <util/jump.h>
 #include <def/euler.h>
 #include <def/pose.h>
-#include <def/transform.h>
 
 
 /// @brief 状態を含む1つのアバター

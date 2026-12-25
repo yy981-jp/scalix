@@ -1,18 +1,18 @@
 #include <anim/animSystem.h>
-#include <core/avatar.h>
+#include <def/uuid.h>
 #include <loader/data.h>
 
 
-void AnimSystem::add(AnimData anim, UUID id) {
+void AnimSystem::add(AnimData anim, AnimId id) {
 	anims[id] = anim;
 }
 
-void AnimSystem::addSys(AnimData anim, UUID id, SystemAnimaiton sysId) {
+void AnimSystem::addSys(AnimData anim, AnimId id, SystemAnimaiton sysId) {
 	systemAnimation[(size_t)sysId] = id;
 	add(anim,id);
 }
 
-void AnimSystem::start(UUID id, bool loop) {
+void AnimSystem::start(AnimId id, bool loop) {
 	AnimData& anim = anims[id];
 
 	PlayingAnim plAnim;
@@ -21,7 +21,7 @@ void AnimSystem::start(UUID id, bool loop) {
 	playing[id] = plAnim;
 }
 
-void AnimSystem::stop(UUID id) {
+void AnimSystem::stop(AnimId id) {
 /*
 	std::erase_if(playing, [&](const PlayingAnim& a) {
 		return a.anim == animName;

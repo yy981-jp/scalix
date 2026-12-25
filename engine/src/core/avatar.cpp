@@ -1,7 +1,6 @@
 #include <core/avatar.h>
 #include <model/humanoid.h>
 
-#include <anim/loader.h>
 #include <loader/gltf.h>
 #include <loader/vrm.h>
 #include <loader/data.h>
