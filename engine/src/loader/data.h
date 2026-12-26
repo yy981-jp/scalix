@@ -3,6 +3,7 @@
 	@brief loader/def.hの実体
 */
 
+#pragma once
 
 #include <loader/def.h>
 #include <vrm10/vrm10.hpp>
