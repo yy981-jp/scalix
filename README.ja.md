@@ -53,7 +53,7 @@ RmlUiのbgfx描画バックエンドも初期実装であり、クリップマ�
 | [SDL3](https://github.com/libsdl-org/SDL) / [SDL3_image](https://github.com/libsdl-org/SDL_image) | ウィンドウ、入力、画像読み込み |
 | [bgfx](https://github.com/bkaradzic/bgfx) / [bx](https://github.com/bkaradzic/bx) / [bimg](https://github.com/bkaradzic/bimg) / [bgfx.cmake](https://github.com/bkaradzic/bgfx.cmake) | 描画APIの抽象化と関連ライブラリ |
 | [RmlUi](https://github.com/mikke89/RmlUi) / [FreeType](https://freetype.org/) | UI基盤とフォント処理 |
-| [tinygltf](https://github.com/syoyo/tinygltf) / [VRM.h](https://github.com/infosia/VRM.h) | glTFおよびVRM 1.0の読み込み |
+| [fastgltf](https://github.com/spnda/fastgltf) / [VRM10.h](https://github.com/yy981-jp/VRM10.h) | glTFおよびVRM 1.0の読み込み |
 | [OpenCV](https://github.com/opencv/opencv) / [MediaPipe](https://github.com/google-ai-edge/mediapipe) | カメラ入力と姿勢推定 |
 | [Asio](https://github.com/chriskohlhoff/asio) | ネットワーク通信 |
 | [Protocol Buffers](https://github.com/protocolbuffers/protobuf) | 姿勢データなどのシリアライズ |

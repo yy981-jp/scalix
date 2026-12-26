@@ -1,38 +1,47 @@
 #pragma once
 
-#include <anim/loader.h>
 #include <def/pose.h>
+#include <util/path.h>
+#include <anim/animRegistry.h>
 
 #include <unordered_map>
 
 
-struct Avatar;
-using Value = std::variant<float, vec3f, Quat, bool>;
+// using Value = std::variant<float, vec3f, Quat, bool>;
 
 
-struct PlayingAnim {
-	StrHs anim;
+enum class SystemAnimaiton {
+	walk,
+	jump,
 
-	float time = 0.0f;
-	std::vector<int> crtKeyIdxs;
-
-	bool loop = false;
+	Count
 };
 
+
+inline fs::path calcAnimPath(AnimId id) {
+	return syspath.userdata / "animations" / id.hex() / "anim.vrma";
+}
+
+// 各アバターが持つ
 class AnimSystem {
-	std::unordered_map<StrHs, AnimRtFmt> anims;
-	std::vector<PlayingAnim> playing;
+	std::unordered_map<AnimId,AnimData> anims;
+	std::unordered_map<AnimId,AnimHandle> playing;
+	std::array<AnimId,(size_t)SystemAnimaiton::Count> systemAnimation;
 
-	std::vector<Value> blendBuffer;
-	std::vector<bool> blendBufferSR;
-	void blend(float dt);
-	void apply(Avatar& avatar);
-	
 public:
-	void init(const std::string& path, const Avatar& avatar);
+	~AnimSystem();
 
-	void run(StrHs animName);
-	void stop(StrHs animName);
+	// 通常のアニメーションを登録する
+	void add(AnimData anim, AnimId id);
+	// システムが使うアニメーションを登録する
+	void addSys(AnimData anim, AnimId id, SystemAnimaiton sysId);
 
-	void tick(Avatar& avatar, float dt);
+	AnimId getSysAnim(SystemAnimaiton animType) {
+		return systemAnimation[(size_t)animType];
+	}
+
+	AnimHandle start(AnimId id, bool loop = false);
+	void stop(AnimHandle ahdl);
+
+	void tick(float dt);
 };

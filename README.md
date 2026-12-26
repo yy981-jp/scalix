@@ -53,7 +53,7 @@ The RmlUi bgfx renderer is also an early implementation. Some rendering features
 | [SDL3](https://github.com/libsdl-org/SDL) / [SDL3_image](https://github.com/libsdl-org/SDL_image) | Windowing, input, and image loading |
 | [bgfx](https://github.com/bkaradzic/bgfx) / [bx](https://github.com/bkaradzic/bx) / [bimg](https://github.com/bkaradzic/bimg) / [bgfx.cmake](https://github.com/bkaradzic/bgfx.cmake) | Rendering abstraction and related libraries |
 | [RmlUi](https://github.com/mikke89/RmlUi) / [FreeType](https://freetype.org/) | UI framework and font processing |
-| [tinygltf](https://github.com/syoyo/tinygltf) / [VRM.h](https://github.com/infosia/VRM.h) | glTF and VRM 1.0 loading |
+| [fastgltf](https://github.com/spnda/fastgltf) / [VRM10.h](https://github.com/yy981-jp/VRM10.h) | glTF and VRM 1.0 loading |
 | [OpenCV](https://github.com/opencv/opencv) / [MediaPipe](https://github.com/google-ai-edge/mediapipe) | Camera input and pose estimation |
 | [Asio](https://github.com/chriskohlhoff/asio) | Networking |
 | [Protocol Buffers](https://github.com/protocolbuffers/protobuf) | Serialization of pose data and other structured data |

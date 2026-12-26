@@ -3,5 +3,10 @@
 
 	"avatar": {
 		"id": null
+	},
+
+	"systemAnim": {
+		"walk": null,
+		"jump": null
 	}
 }

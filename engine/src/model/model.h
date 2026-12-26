@@ -2,15 +2,11 @@
 
 #include <gfx/mesh.h>
 #include <gfx/texture.h>
-#include <core/gctx.h>
-#include <def/def.h>
 #include <def/quat.h>
 #include <def/str.h>
-#include <def/transform.h>
 #include <def/mtx.h>
 #include <model/humanoid.h>
 #include <loader/def.h>
-#include <anim/format.h>
 #include <core/nodeRegistry.h>
 
 

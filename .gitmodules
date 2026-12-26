@@ -11,10 +11,6 @@
 [submodule "external/bgfx.cmake"]
 	path = external/bgfx.cmake
 	url = https://github.com/bkaradzic/bgfx.cmake.git
-[submodule "external/tinygltf"]
-	path = external/tinygltf
-	url = https://github.com/yy981-jp/tinygltf.git
-	branch = y9_dev
 [submodule "external/yaml-cpp"]
 	path = external/yaml-cpp
 	url = https://github.com/jbeder/yaml-cpp.git
@@ -54,3 +50,6 @@
 [submodule "external/VRM10"]
 	path = external/VRM10
 	url = https://github.com/yy981-jp/VRM10.h.git
+[submodule "external/fastgltf"]
+	path = external/fastgltf
+	url = https://github.com/spnda/fastgltf.git
