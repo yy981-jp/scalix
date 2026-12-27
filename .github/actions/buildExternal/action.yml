@@ -9,19 +9,30 @@ runs:
       id: external-key
       shell: bash
       run: |
-        hash=$(
-          {
-            git ls-tree HEAD external/bgfx | awk '{print $3}'
-            git ls-tree HEAD external/bx | awk '{print $3}'
-            git ls-tree HEAD external/bimg | awk '{print $3}'
-            git ls-tree HEAD external/bgfx.cmake | awk '{print $3}'
-            git ls-tree HEAD external/SDL | awk '{print $3}'
-            git ls-tree HEAD external/SDL-image | awk '{print $3}'
-            git ls-tree HEAD external/opencv | awk '{print $3}'
-            git ls-tree HEAD external/RmlUi | awk '{print $3}'
-            sha256sum external/CMakeLists.txt
-          } | sha256sum | cut -d' ' -f1
-        )
+        inputs=$(mktemp)
+        trap 'rm -f "$inputs"' EXIT
+
+        {
+          git ls-tree HEAD external/bgfx | awk '{print $3}'
+          git ls-tree HEAD external/bx | awk '{print $3}'
+          git ls-tree HEAD external/bimg | awk '{print $3}'
+          git ls-tree HEAD external/bgfx.cmake | awk '{print $3}'
+          git ls-tree HEAD external/SDL | awk '{print $3}'
+          git ls-tree HEAD external/SDL-image | awk '{print $3}'
+          git ls-tree HEAD external/opencv | awk '{print $3}'
+          git ls-tree HEAD external/RmlUi | awk '{print $3}'
+          sha256sum external/CMakeLists.txt
+        } > "$inputs"
+
+        echo "External cache key inputs:"
+        cat "$inputs"
+        echo "CMakeLists Git blob: $(git rev-parse HEAD:external/CMakeLists.txt)"
+        echo "CMakeLists worktree: $(sha256sum external/CMakeLists.txt)"
+        echo "CMakeLists line endings: $(git ls-files --eol external/CMakeLists.txt)"
+
+        hash=$(sha256sum "$inputs" | cut -d' ' -f1)
+        echo "External cache input hash: $hash"
+
         if [[ "$RUNNER_OS" == "Windows" ]]; then
           # Windows external binaries must match the active MSYS2 runtime.
           # Keep the old MINGW64 cache isolated from the UCRT64 toolchain.
@@ -29,6 +40,7 @@ runs:
         else
           key="external-v2-${{ runner.os }}-${{ runner.arch }}-${hash}"
         fi
+        echo "External cache key: $key"
         echo "key=$key" >> "$GITHUB_OUTPUT"
 
 
