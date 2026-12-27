@@ -12,7 +12,6 @@
 #include <debug/debugDraw.h>
 #include <util/path.h>
 #include <core/config.h>
-#include <physics/util.h>
 #include <def/fs.h>
 
 
@@ -123,7 +122,7 @@ Engine::Engine(EngineMode emode): emode(emode) {
 	rml.init(width, height);
 	rml.loadDocument("ui/sample.rml");
 
-	cfg.init((syspath.userdata/"config"/"user.json").string(), (syspath.resource/"config"/"def.json").string());
+	cfg.init((syspath.userdata/"config"/"config.json").string(), (syspath.resource/"config"/"def.json").string());
 	gameInit();
 
 	gctx.poseSolver = poseSolver;
@@ -190,7 +189,7 @@ void Engine::tick() {
 		} break;
 	}
 
-	// bgfx::dbgTextClear();
+	bgfx::dbgTextClear();
 	// bgfx::dbgTextPrintf(5, 50, 0x4f, "fps: %f", 1/dt);
 
 
@@ -204,7 +203,8 @@ void Engine::tick() {
 
 void Engine::update(float dt) {
 	// ===== Entityごと =====
-	if (gctx.cam_type == CameraType::DEBUG) cam0.update(
+	if (cameraSystem.getCur() == CameraId::DEBUG) cameraSystem.update(
+		CameraId::DEBUG,
 		{0.0f, 0.7f, -5}, {0.0f, 0.7f, 0}
 	);
 	PoseFrame frame;
@@ -212,8 +212,13 @@ void Engine::update(float dt) {
 		poseSolver->solve(frame);
 	}
 
-	avatarSystem.update(gctx,dt);
 	physicsSystem.tick(dt);
+
+	// --- 視点 ---
+	if (has(keyStat, KCode::n0)) cameraSystem.set(CameraId::DEBUG);
+	else if (has(keyStat, KCode::n1)) cameraSystem.set(CameraId::_1);
+
+	avatarSystem.update(gctx,dt);
 
 	mStat.relPos = {0, 0};
 }
@@ -222,15 +227,15 @@ void Engine::update(float dt) {
 void Engine::draw() {
 	avatarSystem.draw(shaders[static_cast<size_t>(ShaderId::tex)], u_bones);
 	grid.draw(shaders[static_cast<size_t>(ShaderId::grid)]);
-	debug.render(shaders[static_cast<size_t>(ShaderId::grid)]);
+	physicsSystem.colliderSys.drawDebug();
+	dd.render(shaders[static_cast<size_t>(ShaderId::grid)]);
 }
 
 void Engine::gameInit() {
 	mStat.relMode = mouseRelMode;
 
 	// set camera
-	camId = CameraType::_1;
-	cam0.init(width,height,0.03);
+	cameraSystem.init(width,height,0.03);
 
 	grid.init(50,10, 0xffd6d661);
 
@@ -241,7 +246,6 @@ void Engine::gameInit() {
 	bgfx::setViewRect(0, 0, 0, width, height);
 
 	// ===== load glTF ====
-	// nodeReg.setAvatarSystemPtr(&avatarSystem);
 	const auto& avaIdNode = cfg.get()["avatar"]["id"];
 	AvatarId avaId;
 	if (!avaIdNode.is_null()) {
@@ -271,7 +275,7 @@ void Engine::gameInit() {
 		(shaderDirectory / "fs_grid.bin").string()
 	);
 	
-	debug.init();
+	dd.init();
 
 	// const bgfx::Caps* caps = bgfx::getCaps();
 	// int maxMat4 = caps->limits.maxUniforms / 4;

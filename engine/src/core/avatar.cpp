@@ -1,7 +1,6 @@
 #include <core/avatar.h>
 #include <model/humanoid.h>
 
-#include <anim/loader.h>
 #include <loader/gltf.h>
 #include <loader/vrm.h>
 #include <loader/data.h>
@@ -33,8 +32,11 @@ void Avatar::refreshTransforms() {
 
 
 void Avatar::update(GlobalContext& ctx, float dt) {
-	refreshTransforms();
+	// groundHeight = std::sin(pos.x);
+	// jump.setGroundHeight(groundHeight);
+	
 
+	
 	// --- 移動 ---
 	float fx = -lutsv.getSin(yaw);
 	float fz =  lutsv.getCos(yaw);
@@ -44,8 +46,12 @@ void Avatar::update(GlobalContext& ctx, float dt) {
 
 	bool walking = false;
 
-	float rlMove = 0.7;
+	float rlMove = 0.7; // 前後移動から見た横移動の速度の倍率
 	float aplSpeed = speed * dt;
+
+	if (has(ctx.keyStat,KCode::Shift)) {
+		aplSpeed *= 1.5;
+	}
 
 	if (has(ctx.keyStat, KCode::W)) {
 		walking = true;
@@ -73,16 +79,12 @@ void Avatar::update(GlobalContext& ctx, float dt) {
 	}
 	jump.tick(dt);
 	pos.y = jump.getHeight();
+	if (pos.y < groundHeight) pos.y = groundHeight;
 
 	status = (walking? Status::walk : Status::stay);
 
 	// --- アニメーション ---
 	// anim.tick(*this,dt);
-
-
-	// --- 視点 ---
-	if (has(ctx.keyStat, KCode::n0)) ctx.cam_type = CameraType::DEBUG;
-	else if (has(ctx.keyStat, KCode::n1)) ctx.cam_type = CameraType::_1;
 
 	const float yawDelta = ctx.mStat.relPos.x * sensitivity;
 	head.yaw   -= yawDelta;
@@ -107,31 +109,39 @@ void Avatar::update(GlobalContext& ctx, float dt) {
 	// --- neck (pitch) ---
 	const NodeHandle& neckHandle = model.humanoid.bones[(size_t)HBT::neck];
 	auto& neckNode = nodeReg.get(neckHandle);
-	neckNode.mtx.setRot( Quat::fromAxisAngle({1,0,0}, head.pitch) );
+	neckNode.baseMtx.setRot( Quat::fromAxisAngle({1,0,0}, head.pitch) );
 
 	// --- head (yaw) ---
 	const NodeHandle& headHandle = model.humanoid.bones[(size_t)HBT::head];
 	auto& headNode = nodeReg.get(headHandle);
-	headNode.mtx.setRot( Quat::fromAxisAngle({0,1,0}, head.yaw) );
-
+	headNode.baseMtx.setRot( Quat::fromAxisAngle({0,1,0}, head.yaw) );
 
 	// update avatar mtx
 	avatarMtx.setPos(pos);
 	avatarMtx.setRot(Quat::fromAxisAngle({0,1,0}, yaw));
 	avatarMtx.setScale(scale);
+
+
+	// 基本姿勢を最終姿勢の初期値にする
+	for (auto& node: model.nodes) {
+		node.mtx = node.baseMtx;
+	}
+	// 基本姿勢からglobalMtxを構築
+	refreshTransforms();
+
+
+	// Modifier
+	springBoneSys.tick(dt);
+
+
 }
 
 
-void Avatar::draw(Camera& cam) {
+void Avatar::draw(CameraSystem& cams) {
 
 	NodeHandle headHandle = model.humanoid.bones[(size_t)HBT::head];
 
-	int headIdx = nodeReg.getId(headHandle);
-	if (headIdx < 0) return;
-
-	// globalTransform のTRS成分は非一様スケール／鏡映を完全には表せないため、
-	// 描画と同じグローバル行列から視点の位置・向きを取得する。
-	const auto& headMtx = globalMtx[headIdx];
+	const auto& headMtx = nodeReg.getGlobalMtx(headHandle);
 	vec3f lookDir = bx::mulXyz0({0.0f, 0.0f, 1.0f}, headMtx.data());
 	lookDir.normalize();
 
@@ -140,10 +150,11 @@ void Avatar::draw(Camera& cam) {
 		+ lookDir * 0.1f
 		+ vec3f{0, 0.05f, 0};
 
-	cam.update(camPos, camPos + lookDir);
+	cams.update(CameraId::_1, camPos, camPos + lookDir);
 }
 
 Avatar::Avatar(const AvatarId& id, LoadData& ld): id(id), speed(3) {
+	// ===== load処理 =====
 	const fs::path base = syspath.userdata / "avatars" / id.hex();
 	GltfType type = GltfType::binary;
 	std::string path = (base / "model.vrm").string();
@@ -156,6 +167,24 @@ Avatar::Avatar(const AvatarId& id, LoadData& ld): id(id), speed(3) {
 	model.init(ld);
 
 	visited.resize(model.nodes.size(), 0);
+	for (auto& node: model.nodes) {
+		node.mtx = node.baseMtx;
+	}
+
+	refreshTransforms();
+
+	auto& offset = ld.vrm.vrm.lookAt->offsetFromHeadBone;
+	if (offset) {
+		viewPortOffset = offset.value();
+	} else {
+		viewPortOffset = {0, 0.05, 0};
+	}
+
+
+	// ===== 初期化処理 =====
+
+	springBoneSys.init(*this,ld);
+
 
 	// anim.init("test.sxa",*this);
 }

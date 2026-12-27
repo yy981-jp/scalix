@@ -1,13 +1,14 @@
 #pragma once
 
+#include <core/gctx.h>
 #include <model/model.h>
 #include <model/humanoid.h>
 #include <model/avatarDef.h>
 #include <anim/animSystem.h>
+#include <physics/springBone.h>
 #include <util/jump.h>
 #include <def/euler.h>
 #include <def/pose.h>
-#include <def/transform.h>
 
 
 /// @brief 状態を含む1つのアバター
@@ -30,6 +31,10 @@ struct Avatar {
 	vec3f scale = {1.0f, 1.0f, 1.0f};
 	Mtx avatarMtx;
 
+	float groundHeight = 0;
+
+	vec3f viewPortOffset;
+
 	Jump jump;
 	const float floor_y = 0;
 
@@ -39,6 +44,7 @@ struct Avatar {
 	static constexpr float headYawLimit = 0.5f; // 1.5も良かった
 
 	AnimSystem anim;
+	SpringBoneSystem springBoneSys;
 
 	Status status = Status::stay;
 	float speed;
@@ -47,7 +53,7 @@ struct Avatar {
 
 	void refreshTransforms();
 	void update(GlobalContext& keyStat, float dt);
-	void draw(Camera& cam);
+	void draw(CameraSystem& cams);
 	
 	Avatar(const AvatarId& id, LoadData& ld);
 	~Avatar();

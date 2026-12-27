@@ -1,39 +1,53 @@
 #pragma once
+
+#include <algorithm>
 #include <cstdint>
+#include <stdexcept>
 #include <vector>
+#include <variant>
 
-#include <def/id.h>
-#include <def/vec3.h>
-
-
-class Collidertag {};
-using ColliderId = Id<Collidertag>;
-using ColliderGen = uint32_t;
-struct ColliderHandle {
-	ColliderId id;
-	ColliderGen gen;
-};
+#include <physics/colliderDef.h>
+#include <core/nodeRegistry.h>
 
 
-struct Collider {
-	
-};
+// 回転無し
+// 精度ではなく大雑把でいいから、とにかく高速に
+struct AABB {
+	vec3f min, max;
+	bool inside = false;
 
-struct CollisionInfo {
+	// plane colliderのための暫定処置
+	bool valid = false;
 
+	#define func(Shape) void operator()(const WSH::Shape& wcl)
+	func(Capsule) {
+		min = vec3f::min(wcl.head,wcl.tail) - wcl.radius;
+		max = vec3f::max(wcl.head,wcl.tail) + wcl.radius;
+		inside = wcl.inside;
+		valid = true;
+	}
+	func(Sphere) {
+		min = wcl.center - wcl.radius;
+		max = wcl.center + wcl.radius;
+		inside = wcl.inside;
+		valid = true;
+	}
+	func(Plane) {
+		// TODO:
+	}
+	#undef func
 };
 
 
 class ColliderSystem {
-	std::vector<CollisionInfo> info;
-
 	struct Entry {
 		ColliderId nextFree;
 		uint32_t gen;
 	};
 
-	
-	// ↓ 頭が混乱しそうなので詳しく書いとく
+	using ContactIdx = size_t;
+	// 衝突データ
+	std::vector<std::vector<Contact>> contacts;
 
 	// 有効なColliderのId
 	std::vector<ColliderId> alive;
@@ -47,73 +61,50 @@ class ColliderSystem {
 	// 再利用可能なデータ領域
 	std::vector<Collider> colliders;
 
+	// Global cache
+	std::vector<WorldCollider> wcls;
+
+	// AABB data
+	std::vector<AABB> aabb;
+
+
+	bool collide(const ColliderId& a_id, const ColliderId& b_id);
+
+	void updateWorldShape_core(ColliderId colId, WorldCollider& wcl, WSH::UpdateVisitor& vis);
+
 
 public:
-	std::vector<CollisionInfo> getCollisionInfo() const { return info; }
+	ColliderHandle add(const Collider& collider);
+	void destroy(ColliderHandle hdl);
 
-	ColliderHandle add(const Collider& collider) {
-		ColliderId id;
-		if (freeHead != ColliderId::invalid()) {
-			// 再利用
-			id = freeHead;
-			freeHead = records[id].nextFree;
-		} else {
-			// 新規確保
-			id = records.size();
-			records.emplace_back();
-			aliveIndex.resize(records.size());
+	bool isAlive(ColliderHandle hdl) const;
+	const std::vector<Contact>& getContact(ColliderHandle hdl) const;
+	void updateWorldShapes();
+	void updateWorldShape(ColliderHandle hdl);
+
+	// 指定Colliderの現在位置からContactを再計算する。
+	// SpringBoneのように、ColliderSystem::tick()より前に位置を更新する
+	// Colliderから即時に衝突結果を得たい場合に使用する。
+	const std::vector<Contact>& queryContacts(ColliderHandle hdl);
+
+	void updateAABB(ColliderId id) {
+		std::visit(aabb[id], wcls[id].shape);
+	}
+
+	void tick();
+	void drawDebug();
+
+
+	template<typename T>
+	T& getData(ColliderHandle handle) {
+		if (!isAlive(handle))
+			throw std::runtime_error("ColliderSystem: Handle is invalid");
+
+		auto& data = colliders[handle.id].data;
+		if (std::holds_alternative<T>(data)) {
+			return std::get<T>(data);
 		}
-		aliveIndex[id] = alive.size();
-		alive.push_back(id);
-
-		colliders[id] = collider;
-
-
-		ColliderGen gen = records[id].gen;
-		return {
-			.id = id,
-			.gen = gen
-		};
-	};
-
-
-	void destroy(const ColliderHandle& hdl) {
-		if (!isAlive(hdl)) return;
-
-		const ColliderId& idx  = aliveIndex[hdl.id];
-		const ColliderId& last = alive.back();
-
-		// 効率的に削除
-		alive[idx] = last;
-		aliveIndex[last] = idx;
-		alive.pop_back();
-
-		// 再利用できるようにするための処理
-		records[hdl.id].gen++;
-		records[hdl.id].nextFree = freeHead;
-		freeHead = hdl.id;
+		throw std::runtime_error("ColliderSystem::getData(): bad variant access");
 	}
 
-
-	bool isAlive(const ColliderHandle& hdl) const {
-		return hdl.id < records.size()
-				&& records[hdl.id].gen == hdl.gen;
-	}
-
-	
-	void tick() {
-	};
-
-
-
-};
-
-
-struct Contact {
-	ColliderHandle a;
-	ColliderHandle b;
-
-	vec3f point;
-	vec3f normal;
-	float penetration;
 };

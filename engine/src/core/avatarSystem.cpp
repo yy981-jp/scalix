@@ -19,7 +19,6 @@ void AvatarSystem::loadData(AvatarId id, PhysicsSystem& physicsSystem) {
 	LoadData ld;
 	const auto res = avatars.try_emplace(id,id,ld);
 	auto& avatar = res.first->second;
-	avatar.refreshTransforms();
 	physicsSystem.init(avatar,ld);
 
 	if (!playableAvatar.isValid())
@@ -34,7 +33,7 @@ void AvatarSystem::update(GlobalContext& ctx, float dt) {
 	// avatar update
 	avatar.update(ctx,dt);
 
-	if (ctx.cam_type == CameraType::_1) avatar.draw(ctx.cam); // 一人称
+	avatar.draw(ctx.cams); // 一人称
 }
 
 

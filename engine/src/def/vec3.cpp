@@ -40,6 +40,18 @@ vec3f vec3f::operator-(const vec3f& other) const {
 	};
 }
 
+vec3f vec3f::operator+(const float& offset) const {
+	return {
+		x + offset,
+		y + offset,
+		z + offset,
+	};
+}
+
+vec3f vec3f::operator-(const float& offset) const {
+	return operator+(-offset);
+}
+
 vec3f& vec3f::operator+=(const vec3f& other) {
 	x += other.x;
 	y += other.y;
@@ -48,10 +60,7 @@ vec3f& vec3f::operator+=(const vec3f& other) {
 }
 
 vec3f& vec3f::operator-=(const vec3f& other) {
-	x -= other.x;
-	y -= other.y;
-	z -= other.z;
-	return *this;
+	return operator+=(-other);
 }
 
 vec3f vec3f::operator-() const  {
@@ -101,6 +110,14 @@ vec3f vec3f::normalized() const {
 	return bx::normalize(*this);
 }
 
+vec3f vec3f::abs() const {
+	return vec3f(
+		std::abs(x),
+		std::abs(y),
+		std::abs(z)
+	);
+}
+
 
 vec3f vec3f::lerp(const vec3f& a, const vec3f& b, float t) {
 	return bx::lerp(a,b,t);
@@ -109,3 +126,21 @@ vec3f vec3f::lerp(const vec3f& a, const vec3f& b, float t) {
 vec3f vec3f::cross(const vec3f& a, const vec3f& b) {
 	return bx::cross(a,b);
 }
+
+
+vec3f vec3f::min(const vec3f& a, const vec3f& b) {
+	return {
+		(a.x > b.x)? b.x : a.x,
+		(a.y > b.y)? b.y : a.y,
+		(a.z > b.z)? b.z : a.z,
+	};
+}
+
+vec3f vec3f::max(const vec3f& a, const vec3f& b) {
+	return {
+		(a.x > b.x)? a.x : b.x,
+		(a.y > b.y)? a.y : b.y,
+		(a.z > b.z)? a.z : b.z,
+	};
+}
+

@@ -3,7 +3,7 @@ OUTPUT_DIRECTORY        = docs
 OUTPUT_LANGUAGE         = Japanese
 NUM_PROC_THREADS        = 32
 
-INPUT                   = bgfx bimg bx nlohmann tinygltf yaml-cpp
+INPUT                   = bgfx bimg bx nlohmann fastgltf yaml-cpp
 RECURSIVE               = YES
 EXCLUDE_PATTERNS        = */build/*
 

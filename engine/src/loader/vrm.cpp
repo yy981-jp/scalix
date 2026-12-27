@@ -39,17 +39,6 @@ struct VRMLoaderImpl {
 		);
 		const auto& res = result.value();
 		ld.vrm.springBone = res;
-
-
-		ld.springCenters.reserve(res.springs.size());
-
-		for (const auto& spring: res.springs) {
-			if (spring.center) {
-				ld.springCenters.emplace_back(spring.center->value);
-			} else {
-				ld.springCenters.emplace_back(std::nullopt);
-			}
-		}
 	}
 
 	ModelFeatureFlag flag = 0;
