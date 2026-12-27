@@ -21,7 +21,7 @@ enum class AnimPath : std::uint8_t {
 };
 
 struct AnimDataCh {
-	NodeHandle node;
+	NodeId node;
 	AnimPath path;
 	size_t samplerIdx = SIZE_MAX;
 };
@@ -65,4 +65,4 @@ namespace fastgltf {
 	class Animation;
 }
 
-Anim loadAnim(const Model& model, const std::vector<fastgltf::Animation>& anims);
+// Anim loadAnim(const Model& model, const std::vector<fastgltf::Animation>& anims);

@@ -1,8 +1,14 @@
 #pragma once
-#include <def/json.h>
-#include <model/loadDef.h>
 
+#include <format>
+
+#include <fastgltf/core.hpp>
 #include <vrm10/vrm10.hpp>
+
+#include <def/json.h>
+#include <def/fs.h>
+#include <model/loadDef.h>
+#include <loader/gltf.h>
 
 
 struct VrmAnimHumanoid {
@@ -39,19 +45,27 @@ enum class VrmAnimExpPreset {
 #undef X
 
 
+struct VrmAnimHeaderData {
 
+};
 
+class VrmAnimLoader;
 
-class VrmAnimLoader {
-	vrm10::VrmAnimation vrmAnim;
+class VrmAnimExtParser {
+	friend VrmAnimLoader;
+
+	VrmAnimHeaderData res;
 	
-	// NodeId to HBT enum
-	std::vector<HBT> nodeToHBT;
-
+	vrm10::VrmAnimation vrmAnim;
+	Model animModel;
+	
 	// VrmAnimExpPreset to NodeId
 	std::vector<NodeId> vrmAnimExpPresetToNode;
 	// VrmAnimExpCustom(StrHs) to NodeId
 	std::unordered_map<StrHs, NodeId> vrmAnimExpCustomToNode;
+
+	NodeId lookAtNodeId;
+	vec3f lookAtOffset;
 
 	#define X(t) {#t, VrmAnimExpPreset::t},
 	inline const static std::unordered_map<std::string, VrmAnimExpPreset> VrmAnimExpPresetMap = {
@@ -62,6 +76,9 @@ class VrmAnimLoader {
 	void parseExt_humanoid() {
 		const auto& humanoid = *vrmAnim.humanoid;
 		
+		// NodeId to HBT enum
+		std::vector<HBT> nodeToHBT;
+
 		nodeToHBT.resize((size_t)HBT::Count);
 		for (size_t i = 0; i < vrm10::HumanBoneCount; ++i) {
 			auto bone = static_cast<vrm10::HumanBone>(i);
@@ -73,6 +90,10 @@ class VrmAnimLoader {
 			// bone と node->value が対応している
 			nodeToHBT[node->value] = hbtbone;
 		}
+
+
+
+		
 	}
 
 	void parseExt_expressions() {
@@ -92,11 +113,23 @@ class VrmAnimLoader {
 	void parseExt_lookAt() {
 		const auto& lookAt = *vrmAnim.lookAt;
 
-		// TODO: wip
+		if (lookAt.node.has_value())
+			lookAtNodeId = lookAt.node->value;
+		if (lookAt.offsetFromHeadBone.has_value())
+			lookAtOffset = lookAt.offsetFromHeadBone.value();
 	}
 
 public:
-	// VrmAnimLoader() {}
+	void parse(const std::string& path) {
+		GltfLoader gltfLdr(path,GltfType::binary);
+		gltfLdr.load();
+		animModel = gltfLdr.get(true);
+
+		const json& vrma_j = gltfLdr.getExtension("VRMC_vrm_animation");
+		parseExt(vrma_j);
+
+		solveVrmaNode();
+	}
 
 	// VRMC_vrm_animation拡張を解析
 	void parseExt(const json& j) {
@@ -116,8 +149,8 @@ public:
 
 	}
 
-	void resolveHdl() {
-
+	void solveVrmaNode() {
+		
 	}
 
 };
