@@ -43,7 +43,6 @@ runs:
         echo "External cache key: $key"
         echo "key=$key" >> "$GITHUB_OUTPUT"
 
-
     - name: Restore external cache
       id: external-cache
       uses: actions/cache/restore@v4
@@ -51,6 +50,7 @@ runs:
         path: external/install/release
         key: ${{ steps.external-key.outputs.key }}
 
+    # Reproducibility experiment: keep cache-key inputs unchanged across runs.
     - name: Build external (Windows)
       if: steps.external-cache.outputs.cache-hit != 'true' && runner.os == 'Windows'
       shell: msys2 {0}
