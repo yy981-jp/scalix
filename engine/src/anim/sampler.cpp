@@ -27,10 +27,15 @@ std::span<const float> AnimSampler::get_weights(size_t idx) const {
 }
 
 size_t AnimSampler::findKeypoint(float t, AnimSamplerPlayback& ap) const {
-	const size_t count = keyframeSize;
+	const size_t count = times.size();
 
 	if (count < 2) {
 		throw std::runtime_error("AnimSampler::findKeypoint(): insufficient keyframes");
+	}
+
+	// Playback state may have been reused with another sampler.
+	if (ap.keypointIndex >= count - 1) {
+		ap.keypointIndex = 0;
 	}
 
 	// 先頭より前なら最初の区間
@@ -54,6 +59,10 @@ size_t AnimSampler::findKeypoint(float t, AnimSamplerPlayback& ap) const {
 	while (ap.keypointIndex + 1 < count - 1 &&
 		getTime(ap.keypointIndex + 1) <= t) {
 		ap.keypointIndex++;
+	}
+
+	if (getTime(ap.keypointIndex + 1) <= getTime(ap.keypointIndex)) {
+		throw std::runtime_error("AnimSampler::findKeypoint(): keyframe times must be strictly increasing");
 	}
 
 	return ap.keypointIndex;
@@ -81,6 +90,9 @@ static float hermite(
 
 
 float AnimSampler::calc_scalar(float t, AnimSamplerPlayback& ap) {
+	if (times.empty()) throw std::runtime_error("AnimSampler::calc_scalar(): no keyframes");
+	if (times.size() == 1) return get_scalar(0);
+
 	switch (interpolation) {
 		case AnimInterp::Step: {
 			size_t keyPoint = findKeypoint(t, ap);
@@ -133,6 +145,9 @@ float AnimSampler::calc_scalar(float t, AnimSamplerPlayback& ap) {
 }
 
 vec3f AnimSampler::calc_vec3(float t, AnimSamplerPlayback& ap) {
+	if (times.empty()) throw std::runtime_error("AnimSampler::calc_vec3(): no keyframes");
+	if (times.size() == 1) return get_vec3(0);
+
 	switch (interpolation) {
 		case AnimInterp::Step: {
 			size_t keyPoint = findKeypoint(t, ap);
@@ -189,6 +204,9 @@ vec3f AnimSampler::calc_vec3(float t, AnimSamplerPlayback& ap) {
 }
 
 Quat AnimSampler::calc_quat(float t, AnimSamplerPlayback& ap) {
+	if (times.empty()) throw std::runtime_error("AnimSampler::calc_quat(): no keyframes");
+	if (times.size() == 1) return get_quat(0);
+
 	switch (interpolation) {
 		case AnimInterp::Step: {
 			size_t keyPoint = findKeypoint(t, ap);
@@ -249,6 +267,9 @@ Quat AnimSampler::calc_quat(float t, AnimSamplerPlayback& ap) {
 }
 
 std::span<const float> AnimSampler::calc_weights(float t, AnimSamplerPlayback& ap) {
+	if (times.empty()) throw std::runtime_error("AnimSampler::calc_weights(): no keyframes");
+	if (times.size() == 1) return get_weights(0);
+
 	switch (interpolation) {
 		case AnimInterp::Step: {
 			size_t keyPoint = findKeypoint(t, ap);
