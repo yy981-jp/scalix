@@ -44,4 +44,5 @@ struct vec3f {
 	static vec3f cross(const vec3f& a, const vec3f& b);
 	static vec3f min(const vec3f& a, const vec3f& b);
 	static vec3f max(const vec3f& a, const vec3f& b);
+	
 };

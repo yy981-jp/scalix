@@ -1,5 +1,7 @@
 {
 	"C_Cpp.errorSquiggles": "disabled",
-	"commentTranslate.hover.enabled": true
+	"commentTranslate.hover.enabled": true,
+	"commentTranslate.source": "Google",
+	"commentTranslate.multiLineMerge": true
 	
 }
