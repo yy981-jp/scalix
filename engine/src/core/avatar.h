@@ -4,7 +4,7 @@
 #include <model/model.h>
 #include <model/humanoid.h>
 #include <model/avatarDef.h>
-#include <anim/animSystem.h>
+#include <anim/system.h>
 #include <physics/springBone.h>
 #include <util/jump.h>
 #include <def/euler.h>

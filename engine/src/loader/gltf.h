@@ -78,8 +78,8 @@ public:
 
 	void procHdl(Avatar* avatar);
 
-	inline Model get() {
-		if (!handleSolved)
+	inline Model get(bool allowWithoutSolveHdl = false) {
+		if (!allowWithoutSolveHdl && !handleSolved)
 			throw std::runtime_error("Do not get data before solving handle.");
 		return std::move(scalixModel);
 	}
