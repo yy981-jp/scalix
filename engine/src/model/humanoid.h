@@ -69,12 +69,11 @@
 	X(rightLittleProximal) \
 	X(rightLittleIntermediate) \
 	X(rightLittleDistal) \
-	/* sys */ \
-	X(Count)
 
 #define X(t) t,
 enum class HBT {
 	HBTMapXMacro
+	Count
 };
 #undef X
 

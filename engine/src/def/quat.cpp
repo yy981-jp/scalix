@@ -104,7 +104,8 @@ float* Quat::data() {
 
 
 
-Quat Quat::lerp(const Quat& a, const Quat& b, float t) {
+Quat Quat::slerp(const Quat& a, const Quat& b, float t) {
+	// 厳密にはNLerp
 	return bx::lerp(a,b,t);
 }
 

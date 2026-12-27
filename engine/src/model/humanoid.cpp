@@ -8,17 +8,23 @@
 
 
 void Humanoid::init(const Model& model, const LoadData& ld) {
-	const auto& dict = HumanoidDetail::mapVrmHumanoid(ld.vrm.vrm.humanoid.bones);
+	const auto& hm = ld.vrm.vrm.humanoid;
+
+	#define X(name) {HBT::name, hm[vrm10::HumanBone::name]},
+	std::vector<std::pair<HBT,std::optional<vrm10::NodeIndex>>> dict {
+		HBTMapXMacro
+	};
+	#undef X
+
 
 	for (auto [hbt,vrm_hbt]: dict) {
-		auto& bone = bones[static_cast<size_t>(hbt)];
-		if (!vrm_hbt.has_value()) continue;
-		bone = model.nodeHandles[vrm_hbt->value];
+			auto& bone = bones[static_cast<size_t>(hbt)];
+			if (!vrm_hbt.has_value()) continue;
+			bone = model.nodeHandles[vrm_hbt->value];
 
-		// flag
-		if (bone.isValid()) {
-			boneFlag |= HBTFlag(hbt);
-		}
+			// flag
+			if (bone.isValid()) {
+					boneFlag |= HBTFlag(hbt);
+			}
 	}
-
 }

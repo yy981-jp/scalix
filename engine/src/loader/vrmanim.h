@@ -49,6 +49,7 @@ struct VrmAnimHeaderData {
 
 };
 
+
 class VrmAnimLoader;
 
 class VrmAnimExtParser {
