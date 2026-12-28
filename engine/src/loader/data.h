@@ -3,10 +3,11 @@
 	@brief loader/def.hの実体
 */
 
+#pragma once
 
 #include <loader/def.h>
 #include <vrm10/vrm10.hpp>
-#include <loader/anim.h>
+// #include <loader/anim.h>
 
 
 // ロード終了時には解決されて不要になるデータ達を、
@@ -18,6 +19,6 @@ struct LoadData {
 
 	} vrm;
 
-	Anim anims;
+	// Anim anims;
 	
 };

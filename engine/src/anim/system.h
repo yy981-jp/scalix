@@ -2,12 +2,10 @@
 
 #include <def/pose.h>
 #include <util/path.h>
-#include <anim/animRegistry.h>
+#include <anim/registry.h>
+#include <anim/sampler.h>
 
 #include <unordered_map>
-
-
-// using Value = std::variant<float, vec3f, Quat, bool>;
 
 
 enum class SystemAnimaiton {
