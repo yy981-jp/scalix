@@ -10,10 +10,11 @@ runs:
       shell: bash
       run: |
         # Derive the cached directories and cache key from the same gitlink
-        # list. New, removed, renamed, or updated submodules are picked up
+        # list. Gitlinks anywhere under external/ are picked up when added, removed,
+        # renamed, or updated
         # automatically without maintaining a separate path list.
         entries=$(
-          git ls-tree HEAD:external |
+          git ls-tree -r HEAD:external |
             awk '$1 == "160000" { print $3 "\texternal/" $4 }' |
             LC_ALL=C sort
         )

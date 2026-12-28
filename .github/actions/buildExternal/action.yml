@@ -13,9 +13,9 @@ runs:
         trap 'rm -f "$inputs"' EXIT
 
         # Keep this gitlink enumeration in sync with getSubmodules: both
-        # caches are keyed from every direct submodule under external/.
+        # caches are keyed from every gitlink under external/.
         entries=$(
-          git ls-tree HEAD:external |
+          git ls-tree -r HEAD:external |
             awk '$1 == "160000" { print $3 "\texternal/" $4 }' |
             LC_ALL=C sort
         )
