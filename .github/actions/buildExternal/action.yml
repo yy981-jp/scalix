@@ -12,21 +12,36 @@ runs:
         inputs=$(mktemp)
         trap 'rm -f "$inputs"' EXIT
 
+        # Keep this gitlink enumeration in sync with getSubmodules: both
+        # caches are keyed from every gitlink under external/.
+        entries=$(
+          git ls-tree -r HEAD:external |
+            awk '$1 == "160000" { print $3 "\texternal/" $4 }' |
+            LC_ALL=C sort
+        )
+
+        if [[ -z "$entries" ]]; then
+          echo "::error::No external submodules found under external/."
+          exit 1
+        fi
+
+        # Hash the committed blob, not the checkout's worktree bytes. This
+        # keeps the key stable across LF/CRLF conversion on Windows runners.
+        cmake_lists_hash=$(
+          git cat-file blob HEAD:external/CMakeLists.txt |
+            sha256sum |
+            cut -d' ' -f1
+        )
+
         {
-          git ls-tree HEAD external/bgfx | awk '{print $3}'
-          git ls-tree HEAD external/bx | awk '{print $3}'
-          git ls-tree HEAD external/bimg | awk '{print $3}'
-          git ls-tree HEAD external/bgfx.cmake | awk '{print $3}'
-          git ls-tree HEAD external/SDL | awk '{print $3}'
-          git ls-tree HEAD external/SDL-image | awk '{print $3}'
-          git ls-tree HEAD external/opencv | awk '{print $3}'
-          git ls-tree HEAD external/RmlUi | awk '{print $3}'
-          sha256sum external/CMakeLists.txt
+          printf '%s\n' "$entries"
+          printf 'cmake-lists-sha256\t%s\n' "$cmake_lists_hash"
         } > "$inputs"
 
         echo "External cache key inputs:"
         cat "$inputs"
         echo "CMakeLists Git blob: $(git rev-parse HEAD:external/CMakeLists.txt)"
+        echo "CMakeLists blob SHA-256: $cmake_lists_hash"
         echo "CMakeLists worktree: $(sha256sum external/CMakeLists.txt)"
         echo "CMakeLists line endings: $(git ls-files --eol external/CMakeLists.txt)"
 
@@ -36,13 +51,12 @@ runs:
         if [[ "$RUNNER_OS" == "Windows" ]]; then
           # Windows external binaries must match the active MSYS2 runtime.
           # Keep the old MINGW64 cache isolated from the UCRT64 toolchain.
-          key="external-v3-Windows-${{ runner.arch }}-ucrt64-${hash}"
+          key="external-v4-Windows-${{ runner.arch }}-ucrt64-${hash}"
         else
-          key="external-v2-${{ runner.os }}-${{ runner.arch }}-${hash}"
+          key="external-v3-${{ runner.os }}-${{ runner.arch }}-${hash}"
         fi
         echo "External cache key: $key"
         echo "key=$key" >> "$GITHUB_OUTPUT"
-
 
     - name: Restore external cache
       id: external-cache
