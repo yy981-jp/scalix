@@ -14,7 +14,7 @@ runs:
         # are reflected automatically.
         entries=$(
           git ls-tree HEAD:external |
-            awk '$1 == "160000" { print $3 "\t" $4 }' |
+            awk '$1 == "160000" { print $3 "\texternal/" $4 }' |
             sort
         )
 
