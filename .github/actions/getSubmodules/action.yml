@@ -9,13 +9,13 @@ runs:
       id: submodule-key
       shell: bash
       run: |
-        # Derive both the cache key and cached paths from the superproject's
-        # external gitlinks so additions, removals, renames, and SHA updates
-        # are reflected automatically.
+        # Derive the cached directories and cache key from the same gitlink
+        # list. New, removed, renamed, or updated submodules are picked up
+        # automatically without maintaining a separate path list.
         entries=$(
           git ls-tree HEAD:external |
             awk '$1 == "160000" { print $3 "\texternal/" $4 }' |
-            sort
+            LC_ALL=C sort
         )
 
         if [[ -z "$entries" ]]; then
